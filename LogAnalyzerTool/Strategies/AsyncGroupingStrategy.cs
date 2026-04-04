@@ -1,21 +1,18 @@
-// File purpose: Group log entries with an async state machine while still processing sequentially on one logical flow.
+// File purpose: Group log entries with an async state machine on one logical flow (no parallel workers).
 namespace LogAnalyzerTool.Strategies;
 
-// Async here means the method can suspend and resume without creating parallel work.
-public sealed class AsyncSequentialGroupingStrategy : GroupingBase
+// Async control flow can suspend and resume; this path does not fan out work across multiple threads.
+public sealed class AsyncGroupingStrategy : GroupingBase
 {
-    // Expose a name that clearly describes the execution model.
-    public override string Name => "Async Sequential";
+    public override string Name => "Async";
 
-    // Inject the shared parser through the constructor.
-    public AsyncSequentialGroupingStrategy(ILogParserService parser) : base(parser)
+    public AsyncGroupingStrategy(ILogParserService parser) : base(parser)
     {
     }
 
     /*
         Concept:
-        - This strategy keeps the workload sequential, but the control flow is async.
-        - It does not split work across multiple worker threads.
+        - The control flow is async (await points) without splitting work across worker threads.
         - It uses await points so the runtime can suspend and resume the method.
 
         How it works:
@@ -34,43 +31,31 @@ public sealed class AsyncSequentialGroupingStrategy : GroupingBase
     */
     public override async Task<LogAnalysisResult> GroupAsync(string filePath, IReadOnlyList<string> lines, CancellationToken cancellationToken = default)
     {
-        // Start timing for the complete asynchronous pass.
         var sw = Stopwatch.StartNew();
 
-        // Use a normal dictionary because the loop still runs in one logical sequence.
         var accumulator = new Dictionary<string, GroupAccumulator>(StringComparer.OrdinalIgnoreCase);
 
-        // Walk through the preloaded lines one by one.
         for (var i = 0; i < lines.Count; i++)
         {
-            // Respect cancellation between iterations.
             cancellationToken.ThrowIfCancellationRequested();
 
-            // Give the async state machine a chance to suspend and resume periodically.
             if ((i & 0xFFF) == 0)
             {
-                // This await keeps the method genuinely async without introducing parallelism.
                 await Task.Yield();
             }
 
-            // Parse the current line into a structured error entry.
             if (!Parser.TryParse(lines[i], out var entry))
             {
-                // Ignore malformed lines and keep the scan moving.
                 continue;
             }
 
-            // Add the parsed entry to the accumulator.
             AddToAccumulator(accumulator, entry);
         }
 
-        // Stop the timer once the asynchronous pass has finished.
         sw.Stop();
 
-        // Convert the grouped map into the report model.
         var result = BuildResult(filePath, Name, sw.Elapsed, accumulator);
 
-        // Return the full analysis result.
         return result;
     }
 }

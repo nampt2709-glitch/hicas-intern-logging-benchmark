@@ -16,15 +16,14 @@ internal static class Program
         // Build the shared loader so every strategy receives the exact same preloaded lines.
         ILogDataLoaderService loader = new LogDataLoaderService();
 
-        // Build every grouping strategy that will be benchmarked.
+        // Benchmark order: sync baseline, async, then three multithreading models.
         IReadOnlyList<ILogGroupingStrategy> strategies = new ILogGroupingStrategy[]
         {
-            new SequentialGroupingStrategy(parser),
-            new AsyncSequentialGroupingStrategy(parser),
-            new TaskWhenAllGroupingStrategy(parser),
+            new SyncGroupingStrategy(parser),
+            new AsyncGroupingStrategy(parser),
             new ParallelForEachGroupingStrategy(parser),
             new ManualThreadGroupingStrategy(parser),
-            new PlinqGroupingStrategy(parser)
+            new ParallelForGroupingStrategy(parser)
         };
 
         // Create the runner that coordinates all strategies.

@@ -1,4 +1,4 @@
-// File purpose: Run every available grouping strategy one by one, measure them, rank them, and print the analysis to the console.
+// File purpose: Run sync, async, then parallel strategies in order, measure them, rank them, and print grouping stats to the console.
 namespace LogAnalyzerTool.Services;
 
 // This service keeps the benchmark orchestration separate from the UI menus so the code stays easier to maintain.
@@ -14,7 +14,7 @@ public sealed class BenchmarkRunnerService
         _strategies = strategies;
     }
 
-    // Run every strategy sequentially so each method gets a fair and isolated timing window.
+    // Run each strategy in turn so every method gets a fair, isolated timing window.
     public async Task<IReadOnlyList<StrategyRunResult>> RunAllAsync(string filePath, IReadOnlyList<string> lines, CancellationToken cancellationToken = default)
     {
         // Create a list to store the measured results.

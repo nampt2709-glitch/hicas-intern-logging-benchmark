@@ -96,7 +96,7 @@ public sealed class ManualThreadGroupingStrategy : GroupingBase
         // Keep the work local so the thread does not touch shared state while processing.
         var accumulator = new Dictionary<string, GroupAccumulator>(StringComparer.OrdinalIgnoreCase);
 
-        // Walk through the current partition sequentially.
+        // Walk through the current partition in order.
         foreach (var line in chunk)
         {
             // Respect cancellation while the thread is running.

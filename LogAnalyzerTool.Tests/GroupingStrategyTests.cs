@@ -15,14 +15,11 @@ public class GroupingStrategyTests
     {
         get
         {
-            yield return new TestCaseData(new SequentialGroupingStrategy(new LogParserService()))
-                .SetName("SyncSequentialStrategy_GroupsCorrectly");
+            yield return new TestCaseData(new SyncGroupingStrategy(new LogParserService()))
+                .SetName("SyncStrategy_GroupsCorrectly");
 
-            yield return new TestCaseData(new AsyncSequentialGroupingStrategy(new LogParserService()))
-                .SetName("AsyncSequentialStrategy_GroupsCorrectly");
-
-            yield return new TestCaseData(new TaskWhenAllGroupingStrategy(new LogParserService()))
-                .SetName("TaskWhenAllStrategy_GroupsCorrectly");
+            yield return new TestCaseData(new AsyncGroupingStrategy(new LogParserService()))
+                .SetName("AsyncStrategy_GroupsCorrectly");
 
             yield return new TestCaseData(new ParallelForEachGroupingStrategy(new LogParserService()))
                 .SetName("ParallelForEachStrategy_GroupsCorrectly");
@@ -30,8 +27,8 @@ public class GroupingStrategyTests
             yield return new TestCaseData(new ManualThreadGroupingStrategy(new LogParserService()))
                 .SetName("ManualThreadStrategy_GroupsCorrectly");
 
-            yield return new TestCaseData(new PlinqGroupingStrategy(new LogParserService()))
-                .SetName("PlinqStrategy_GroupsCorrectly");
+            yield return new TestCaseData(new ParallelForGroupingStrategy(new LogParserService()))
+                .SetName("ParallelForStrategy_GroupsCorrectly");
         }
     }
 
